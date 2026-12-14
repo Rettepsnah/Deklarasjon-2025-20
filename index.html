@@ -228,7 +228,7 @@
 
         label { font-weight: bold; display: block; margin-bottom: 5px; }
 
-        input[type="text"], input[type="email"], input[type="date"], textarea {
+        input[type="text"], input[type="email"], input[type="tel"], input[type="date"], textarea {
             width: 100%;
             border: none;
             border-bottom: 1px dotted #000;
@@ -285,6 +285,26 @@
         .org-type-row.selected .required-hint { display: block; }
         input.missing, textarea.missing { border-bottom: 1px solid #a4161a !important; background-color: #fdf0f0; }
         textarea.missing { border-color: #a4161a !important; }
+
+        /* Kontaktperson for sikkerhetsfunksjonen: tre obligatoriske felt (Notat 15) */
+        .contact-grid { display: grid; grid-template-columns: 2fr 2fr 1.8fr; gap: 6px 20px; margin-top: 6px; }
+        .contact-grid .contact-field label { font-weight: normal; font-size: 12px; margin-bottom: 2px; }
+        .contact-grid .required-hint { display: none; }
+        .contact-grid .contact-field.show-error .required-hint { display: block; }
+        .phone-row { display: flex; gap: 6px; align-items: flex-end; }
+        .phone-row input { flex: 1; min-width: 0; }
+        .cc-select {
+            flex: 0 0 auto; border: none; border-bottom: 1px dotted #000; background: transparent;
+            font-family: inherit; font-size: inherit; padding: 0 2px; cursor: pointer;
+        }
+        .contact-field.show-error .cc-select { border-bottom: 1px solid #a4161a; background-color: #fdf0f0; }
+        @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+
+        /* Veiledning ved manglende tilgang i signeringsboksen (Notat 13) */
+        .access-info { margin-top: 12px; border-left: 3px solid #1e5a8a; background: #f2f7fb; padding: 8px 12px; font-size: 0.9em; }
+        .access-info summary { cursor: pointer; font-weight: bold; }
+        .access-info p, .access-info ul { margin: 6px 0; }
+        @media print { .access-info { display: none !important; } }
 
         /* Felt som åpnes når en avkrysningsboks krysses av (Notat 10) */
         .conditional-field { display: none; margin-left: 30px; margin-top: 8px; }
@@ -702,8 +722,9 @@
                 </div>
 
                 <div class="form-row">
-                    <label for="f-am"><span data-lang="no">Navn, e-postadresse og telefonnummer til ansvarlig leder:</span><span data-lang="en">Name, email and telephone number of the accountable manager:</span>
-                        <button type="button" class="help-btn" aria-controls="h-am" aria-expanded="false" aria-label="Hjelp">?</button></label>
+                    <label id="lbl-am"><span data-lang="no">Navn, e-postadresse og telefonnummer til ansvarlig leder:</span><span data-lang="en">Name, email and telephone number of the accountable manager:</span>
+                        <button type="button" class="help-btn" aria-controls="h-am" aria-expanded="false" aria-label="Hjelp">?</button>
+                        <button type="button" class="dev-marker" data-note="15"></button></label>
                     <div class="help-text" id="h-am">
                         <div data-lang="no">
                             <p>Ansvarlig leder (accountable manager) er den personen som har myndighet i organisasjonen til å sørge for at all virksomhet
@@ -716,7 +737,26 @@
                             <p>Enter their name, email address and phone number.</p>
                         </div>
                     </div>
-                    <input type="text" id="f-am">
+                    <div class="contact-grid" role="group" aria-labelledby="lbl-am">
+                        <div class="contact-field">
+                            <label for="f-am-name"><span data-lang="no">Navn</span><span data-lang="en">Name</span> *</label>
+                            <input type="text" id="f-am-name" data-contact="name" autocomplete="name" required aria-describedby="err-f-am-name">
+                            <span class="required-hint" id="err-f-am-name" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-am-email"><span data-lang="no">E-postadresse</span><span data-lang="en">Email address</span> *</label>
+                            <input type="email" id="f-am-email" data-contact="email" autocomplete="email" required aria-describedby="err-f-am-email">
+                            <span class="required-hint" id="err-f-am-email" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-am-phone"><span data-lang="no">Telefonnummer</span><span data-lang="en">Telephone number</span> *</label>
+                            <div class="phone-row">
+                                <select id="f-am-phone-cc" class="cc-select" data-cc-for="f-am-phone" autocomplete="tel-country-code" aria-label="Landskode / Country code"></select>
+                                <input type="tel" id="f-am-phone" data-contact="phone" autocomplete="tel-national" inputmode="tel" required aria-describedby="err-f-am-phone">
+                            </div>
+                            <span class="required-hint" id="err-f-am-phone" aria-live="polite"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div data-modes="ny revisjon">
@@ -845,8 +885,9 @@
                 </div>
 
                 <div class="form-row">
-                    <label for="f-safety"><span data-lang="no">Navn, e-postadresse og telefonnummer til personen som har ansvaret for sikkerhetsfunksjonen for bakketjenester:</span><span data-lang="en">Name, email and telephone number of the person assigned with the ground handling safety function:</span>
-                        <button type="button" class="help-btn" aria-controls="h-safety" aria-expanded="false" aria-label="Hjelp">?</button></label>
+                    <label id="lbl-safety"><span data-lang="no">Navn, e-postadresse og telefonnummer til personen som har ansvaret for sikkerhetsfunksjonen for bakketjenester:</span><span data-lang="en">Name, email and telephone number of the person assigned with the ground handling safety function:</span>
+                        <button type="button" class="help-btn" aria-controls="h-safety" aria-expanded="false" aria-label="Hjelp">?</button>
+                        <button type="button" class="dev-marker" data-note="15"></button></label>
                     <div class="help-text" id="h-safety">
                         <div data-lang="no">
                             <p>Dette er personen som har ansvaret for å utvikle, drive og vedlikeholde organisasjonens sikkerhetsstyring
@@ -859,7 +900,26 @@
                             <p>Enter their name, email address and phone number.</p>
                         </div>
                     </div>
-                    <input type="text" id="f-safety">
+                    <div class="contact-grid" role="group" aria-labelledby="lbl-safety">
+                        <div class="contact-field">
+                            <label for="f-safety-name"><span data-lang="no">Navn</span><span data-lang="en">Name</span> *</label>
+                            <input type="text" id="f-safety-name" data-contact="name" autocomplete="name" required aria-describedby="err-f-safety-name">
+                            <span class="required-hint" id="err-f-safety-name" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-safety-email"><span data-lang="no">E-postadresse</span><span data-lang="en">Email address</span> *</label>
+                            <input type="email" id="f-safety-email" data-contact="email" autocomplete="email" required aria-describedby="err-f-safety-email">
+                            <span class="required-hint" id="err-f-safety-email" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-safety-phone"><span data-lang="no">Telefonnummer</span><span data-lang="en">Telephone number</span> *</label>
+                            <div class="phone-row">
+                                <select id="f-safety-phone-cc" class="cc-select" data-cc-for="f-safety-phone" autocomplete="tel-country-code" aria-label="Landskode / Country code"></select>
+                                <input type="tel" id="f-safety-phone" data-contact="phone" autocomplete="tel-national" inputmode="tel" required aria-describedby="err-f-safety-phone">
+                            </div>
+                            <span class="required-hint" id="err-f-safety-phone" aria-live="polite"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-row">
@@ -1267,6 +1327,30 @@
                     <div class="signature-wrapper">
                         <div class="altinn-auth-text"><span data-lang="no">Autentisering via sikker innlogging</span><span data-lang="en">Authentication via secure login</span></div>
                     </div>
+                    <!-- Veiledning ved manglende tilgang (Notat 13) -->
+                    <details class="access-info">
+                        <summary><span data-lang="no">Har du ikke tilgang til å fylle ut eller sende inn skjemaet?</span><span data-lang="en">Don’t have access to fill in or submit the form?</span></summary>
+                        <div data-lang="no">
+                            <p>Det er virksomheten selv som gir tilgang i Altinn, ikke Luftfartstilsynet.</p>
+                            <ul>
+                                <li><strong>Be om tilgang:</strong> Åpner du skjemaet i Altinn uten å ha tilgang, kan du trykke «Be om tilgang». Forespørselen går til den som administrerer tilganger i virksomheten.</li>
+                                <li><strong>Hvem kan gi tilgang:</strong> Daglig leder eller en annen hovedadministrator i virksomheten kan gi deg fullmakt til skjemaet. Det kan også en tilgangsstyrer som selv har tilgang til skjemaet.</li>
+                                <li><strong>Fyller du ut på vegne av en annen virksomhet</strong>, for eksempel som konsulent? Da må den virksomheten gi deg fullmakt i Altinn.</li>
+                                <li><strong>Signering:</strong> Samsvarserklæringen skal signeres av ansvarlig leder. Er det ikke du, kan du fylle ut skjemaet og la ansvarlig leder signere og sende det inn.</li>
+                            </ul>
+                            <p>Les mer i Altinns veiledning: <a href="https://info.altinn.no/hjelp/tilgang-og-fullmakt/" target="_blank" rel="noopener">Tilgang og fullmakt</a>.</p>
+                        </div>
+                        <div data-lang="en">
+                            <p>Access in Altinn is given by your own organisation, not by the Norwegian Civil Aviation Authority.</p>
+                            <ul>
+                                <li><strong>Request access:</strong> If you open the form in Altinn without access, you can click “Request access”. The request goes to the person who manages access in your organisation.</li>
+                                <li><strong>Who can give access:</strong> The managing director (daglig leder) or another main administrator in your organisation can authorise you for the form. So can an access manager who has access to the form themselves.</li>
+                                <li><strong>Filling in on behalf of another organisation</strong>, for example as a consultant? That organisation must authorise you in Altinn.</li>
+                                <li><strong>Signing:</strong> The declaration must be signed by the accountable manager. If that is not you, you can fill in the form and let the accountable manager sign and submit it.</li>
+                            </ul>
+                            <p>Read more in Altinn’s guidance (in Norwegian): <a href="https://info.altinn.no/hjelp/tilgang-og-fullmakt/" target="_blank" rel="noopener">Tilgang og fullmakt</a>.</p>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -1305,20 +1389,41 @@
                 </div>
 
                 <div class="bordered-section">
-                    <strong><span data-lang="no">(1) Navn, e-postadresse og telefonnummer til bakketjenesteorganisasjonens representant på lufthavnen som er omhandlet i dette vedlegget:</span><span data-lang="en">(1) Name, email and telephone number of the representative of the ground handling organisation at the aerodrome referred to in this Annex:</span></strong>
+                    <strong id="lbl-rep"><span data-lang="no">(1) Navn, e-postadresse og telefonnummer til bakketjenesteorganisasjonens representant på lufthavnen som er omhandlet i dette vedlegget:</span><span data-lang="en">(1) Name, email and telephone number of the representative of the ground handling organisation at the aerodrome referred to in this Annex:</span></strong>
                     <button type="button" class="help-btn" aria-controls="h-rep" aria-expanded="false" aria-label="Hjelp">?</button>
+                    <button type="button" class="dev-marker" data-note="15"></button>
                     <div class="help-text" id="h-rep">
                         <div data-lang="no">Personen som representerer organisasjonen deres på denne lufthavnen, og som lufthavnoperatøren og myndigheten kan kontakte.
                         Skriv navn, e-postadresse og telefonnummer.</div>
                         <div data-lang="en">The person who represents your organisation at this aerodrome, and whom the aerodrome operator and the authority can contact.
                         Enter their name, email address and phone number.</div>
                     </div>
-                    <input type="text" style="margin-top: 10px;">
+                    <div class="contact-grid" role="group" aria-labelledby="lbl-rep" style="margin-top: 10px;">
+                        <div class="contact-field">
+                            <label for="f-rep-name"><span data-lang="no">Navn</span><span data-lang="en">Name</span> *</label>
+                            <input type="text" id="f-rep-name" data-contact="name" autocomplete="name" required aria-describedby="err-f-rep-name">
+                            <span class="required-hint" id="err-f-rep-name" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-rep-email"><span data-lang="no">E-postadresse</span><span data-lang="en">Email address</span> *</label>
+                            <input type="email" id="f-rep-email" data-contact="email" autocomplete="email" required aria-describedby="err-f-rep-email">
+                            <span class="required-hint" id="err-f-rep-email" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-rep-phone"><span data-lang="no">Telefonnummer</span><span data-lang="en">Telephone number</span> *</label>
+                            <div class="phone-row">
+                                <select id="f-rep-phone-cc" class="cc-select" data-cc-for="f-rep-phone" autocomplete="tel-country-code" aria-label="Landskode / Country code"></select>
+                                <input type="tel" id="f-rep-phone" data-contact="phone" autocomplete="tel-national" inputmode="tel" required aria-describedby="err-f-rep-phone">
+                            </div>
+                            <span class="required-hint" id="err-f-rep-phone" aria-live="polite"></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="bordered-section">
-                    <strong><span data-lang="no">(2) Navn, e-postadresse og telefonnummer til personen som har ansvaret for sikkerhetsstyringen på lufthavnen som er omhandlet i dette vedlegget (*):</span><span data-lang="en">(2) Name, email and telephone number of the person responsible for the safety management at the aerodrome referred to in this Annex (*):</span></strong>
+                    <strong id="lbl-safman"><span data-lang="no">(2) Navn, e-postadresse og telefonnummer til personen som har ansvaret for sikkerhetsstyringen på lufthavnen som er omhandlet i dette vedlegget (*):</span><span data-lang="en">(2) Name, email and telephone number of the person responsible for the safety management at the aerodrome referred to in this Annex (*):</span></strong>
                     <button type="button" class="help-btn" aria-controls="h-safman" aria-expanded="false" aria-label="Hjelp">?</button>
+                    <button type="button" class="dev-marker" data-note="15"></button>
                     <div class="help-text" id="h-safman">
                         <div data-lang="no">
                             <p>Personen som har ansvaret for sikkerhetsstyringen på denne lufthavnen. Skriv navn, e-postadresse og telefonnummer.</p>
@@ -1329,7 +1434,26 @@
                             <p>This can be the same person as in point (1), and one person can be responsible for more than one aerodrome.</p>
                         </div>
                     </div>
-                    <input type="text" style="margin-top: 10px;">
+                    <div class="contact-grid" role="group" aria-labelledby="lbl-safman" style="margin-top: 10px;">
+                        <div class="contact-field">
+                            <label for="f-safman-name"><span data-lang="no">Navn</span><span data-lang="en">Name</span> *</label>
+                            <input type="text" id="f-safman-name" data-contact="name" autocomplete="name" required aria-describedby="err-f-safman-name">
+                            <span class="required-hint" id="err-f-safman-name" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-safman-email"><span data-lang="no">E-postadresse</span><span data-lang="en">Email address</span> *</label>
+                            <input type="email" id="f-safman-email" data-contact="email" autocomplete="email" required aria-describedby="err-f-safman-email">
+                            <span class="required-hint" id="err-f-safman-email" aria-live="polite"></span>
+                        </div>
+                        <div class="contact-field">
+                            <label for="f-safman-phone"><span data-lang="no">Telefonnummer</span><span data-lang="en">Telephone number</span> *</label>
+                            <div class="phone-row">
+                                <select id="f-safman-phone-cc" class="cc-select" data-cc-for="f-safman-phone" autocomplete="tel-country-code" aria-label="Landskode / Country code"></select>
+                                <input type="tel" id="f-safman-phone" data-contact="phone" autocomplete="tel-national" inputmode="tel" required aria-describedby="err-f-safman-phone">
+                            </div>
+                            <span class="required-hint" id="err-f-safman-phone" aria-live="polite"></span>
+                        </div>
+                    </div>
                     <div style="font-size: 0.8em; font-style: italic; margin-top: 5px;">
                         <span data-lang="no">Merk: Den samme personen kan ha ansvaret nevnt i punkt (1) og (2) samtidig, og kan ha ansvaret for mer enn én lufthavn.</span>
                         <span data-lang="en">Note: The same person may cumulate the responsibilities referred to in points (1) and (2) and may be responsible for more than one aerodrome.</span>
@@ -1772,7 +1896,41 @@
             },
             13: {
                 title: 'Autentisering / Signatur',
-                html: `<p>Dette feltet viser bare at samsvarserklæringen må signeres. Vi ønsker at den faktiske, juridiske signeringen av «Accountable Manager» skjer gjennom plattformens vanlige innlogging og autentisering når skjemaet sendes inn.</p>`
+                html: `<p>Dette feltet viser bare at samsvarserklæringen må signeres. Vi ønsker at den faktiske, juridiske signeringen av «Accountable Manager» skjer gjennom plattformens vanlige innlogging og autentisering når skjemaet sendes inn.</p>
+                    <p><strong>Manglende tilgang:</strong> Under signeringsboksen er det lagt inn en sammenleggbar veiledning, «Har du ikke tilgang til å fylle ut eller sende inn skjemaet?». Den forklarer at tilgang gis av virksomheten selv i Altinn («Be om tilgang», hovedadministrator/daglig leder, fullmakt til konsulent), og lenker til Altinns hjelpeside <a href="https://info.altinn.no/hjelp/tilgang-og-fullmakt/" target="_blank">Tilgang og fullmakt</a>. Veiledningen skjules ved utskrift.</p>
+                    <ul>
+                        <li>Altinn-rollene fases ut fra 1.1.2027. Da gir bare tilgangspakker og enkelttjenester tilgang. Luftfartstilsynet må bestemme hvilken tilgangspakke (eller enkelttjeneste) som skal gi tilgang til skjemaet, og hvem som kan signere. Teksten bør da nevne tilgangspakken ved navn.</li>
+                        <li>I Altinn 3 kan utfylling og signering være separate steg med ulike rettigheter. Da kan for eksempel sikkerhetsleder fylle ut, og ansvarlig leder signere og sende inn.</li>
+                        <li>Selve skjemaet kan bare ses av den som allerede har tilgang. Vi ønsker derfor at den samme veiledningen også står på skjemaets informasjonsside i Altinn (skjemaoversikten), slik at brukere uten tilgang finner den.</li>
+                    </ul>`
+            },
+            15: {
+                title: 'Kontaktopplysninger: navn, e-post og telefon som obligatoriske felt',
+                html: `<p>Forordningen ber om «navn, e-postadresse og telefonnummer» i ett punkt flere steder. Vi ønsker at hvert av disse punktene deles i <strong>tre separate felt</strong>, og at alle tre er <strong>obligatoriske</strong>. Da får myndigheten strukturerte kontaktdata som kan brukes direkte.</p>
+                    <p>Dette gjelder:</p>
+                    <ul>
+                        <li>ansvarlig leder (vises ved ny samsvarserklæring, revisjon og avvikling av drift)</li>
+                        <li>personen som har ansvaret for sikkerhetsfunksjonen for bakketjenester</li>
+                        <li>vedlegget, punkt (1): organisasjonens representant på lufthavnen</li>
+                        <li>vedlegget, punkt (2): personen som har ansvaret for sikkerhetsstyringen på lufthavnen</li>
+                    </ul>
+                    <p>Valideringsregler:</p>
+                    <ul>
+                        <li><strong>Navn:</strong> må fylles ut (minst 2 tegn).</li>
+                        <li><strong>E-postadresse:</strong> må fylles ut og ha gyldig format (navn@domene.no).</li>
+                        <li><strong>Telefonnummer:</strong> må fylles ut, alltid med landskode. Landskoden velges i en egen nedtrekksliste foran feltet (standard er NO +47). Listen har Norden først, deretter EØS-land og noen andre aktuelle land.
+                            <ul>
+                                <li>Nummeret kan inneholde mellomrom, bindestrek og parentes.</li>
+                                <li>For land med fast lengde sjekkes antall sifre (Norge: 8). Ellers kreves 6–14 sifre, og maks 15 sifre totalt med landskode (E.164).</li>
+                                <li>Skriver eller limer brukeren inn nummeret med landskode (f.eks. +46 70 123 45 67 eller 0046…), velges landet automatisk og koden fjernes fra feltet.</li>
+                                <li>Vi ønsker at nummeret lagres samlet i E.164-format (f.eks. +4791234567), eller som to felt: landskode og nummer.</li>
+                            </ul></li>
+                        <li>Er feltet tomt eller ugyldig når brukeren forlater det, vises en rød understrek og en melding under feltet. Meldingen oppdateres mens brukeren retter, og følger valgt språk.</li>
+                        <li>Ved revisjon ønsker vi at feltene forhåndsutfylles fra EMPIC (se Notat 2), og at de samme reglene gjelder når brukeren endrer dem.</li>
+                        <li>Når vedlegget dupliseres for flere lufthavner (Notat 14), gjelder reglene i hvert vedlegg.</li>
+                        <li>I Altinn kan dette løses med tre felt i datamodellen per kontaktperson, <code>required</code> og egendefinerte valideringer (regex) for e-post og telefon.</li>
+                        <li>Innsendingen stoppes ikke i prototypen.</li>
+                    </ul>`
             },
             14: {
                 title: 'Repeterende Annex-seksjon',
@@ -1963,6 +2121,93 @@
             input.addEventListener('blur', () => input.classList.toggle('missing', input.required && !input.value.trim()));
             input.addEventListener('input', () => { if (input.value.trim()) input.classList.remove('missing'); });
         });
+
+        // --- Kontaktopplysninger: navn, e-post og telefon er obligatorisk (Notat 15) ---
+        // Gjelder ansvarlig leder, sikkerhetsfunksjonen og annekset punkt (1) og (2).
+        const CONTACT_RULES = {
+            name: {
+                check: v => v.length >= 2,
+                msg: { no: 'Skriv navnet på personen.', en: 'Enter the name of the person.' } },
+            email: {
+                check: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+                msg: { no: 'Skriv en gyldig e-postadresse, for eksempel navn@firma.no.', en: 'Enter a valid email address, for example name@company.com.' } },
+            phone: {
+                // Landskoden velges i nedtrekkslisten. Nummeret kan ha mellomrom, bindestrek og parentes.
+                // Kjent lengde for landet brukes når den finnes (Norge: 8 sifre), ellers 6–14 sifre, og totalt maks 15 sifre (E.164).
+                check: (v, input) => {
+                    if (!/^[\d\s\-()]+$/.test(v)) return false;
+                    const [, code, nsn] = countryOf(input);
+                    const n = v.replace(/\D/g, '').replace(/^0(?=\d)/, '').length;
+                    return nsn ? n === nsn : (n >= 6 && n + code.length <= 15);
+                },
+                msg: {
+                    no: input => { const c = countryOf(input); return c[2] ? `Skriv et gyldig telefonnummer med ${c[2]} sifre (uten landskode +${c[1]}).` : `Skriv et gyldig telefonnummer uten landskode (+${c[1]}).`; },
+                    en: input => { const c = countryOf(input); return c[2] ? `Enter a valid telephone number with ${c[2]} digits (without country code +${c[1]}).` : `Enter a valid telephone number without the country code (+${c[1]}).`; }
+                } }
+        };
+        // Landskoder: Norge og Norden først, deretter EØS/Europa og noen andre. Vises som «NO +47».
+        // nsn = antall sifre i nasjonalt nummer (uten landskode), der det er kjent og fast.
+        const COUNTRY_CODES = [
+            ['NO', '47', 8], ['SE', '46'], ['DK', '45', 8], ['FI', '358'], ['IS', '354', 7],
+            ['AT', '43'], ['BE', '32'], ['BG', '359'], ['CH', '41', 9], ['CY', '357', 8], ['CZ', '420', 9],
+            ['DE', '49'], ['EE', '372'], ['ES', '34', 9], ['FR', '33', 9], ['GB', '44'], ['GR', '30', 10],
+            ['HR', '385'], ['HU', '36'], ['IE', '353'], ['IT', '39'], ['LI', '423'], ['LT', '370', 8],
+            ['LU', '352'], ['LV', '371', 8], ['MT', '356', 8], ['NL', '31', 9], ['PL', '48', 9], ['PT', '351', 9],
+            ['RO', '40', 9], ['SI', '386'], ['SK', '421', 9], ['TR', '90', 10], ['US', '1', 10], ['CA', '1', 10]
+        ];
+        document.querySelectorAll('select.cc-select').forEach(sel => {
+            COUNTRY_CODES.forEach(([iso, code]) => sel.add(new Option(`${iso} +${code}`, iso)));
+            sel.value = 'NO';
+            const phone = document.getElementById(sel.dataset.ccFor);
+            // Validér på nytt når landskoden endres, dersom nummeret er fylt ut eller allerede er markert
+            sel.addEventListener('change', () => { if (phone.value.trim() || phone.classList.contains('missing')) validateContactField(phone); });
+        });
+        function countryOf(input) {
+            const sel = input.closest('.phone-row').querySelector('select.cc-select');
+            return COUNTRY_CODES.find(c => c[0] === sel.value);
+        }
+        // Skriver brukeren eller limer inn nummeret med landskode (+46… eller 0046…), velges landet og koden fjernes fra feltet
+        function splitCountryCode(input) {
+            const raw = input.value.trim();
+            const m = raw.match(/^(?:\+|00)\s*(\d[\d\s\-()]*)$/);
+            if (!m) return;
+            const digits = m[1].replace(/\D/g, '');
+            // Lengste kode som passer først (f.eks. 358 før 35); +1 tolkes som USA
+            const hit = [...COUNTRY_CODES].sort((a, b) => b[1].length - a[1].length).find(c => digits.startsWith(c[1]));
+            if (!hit) return;
+            input.closest('.phone-row').querySelector('select.cc-select').value = hit[0];
+            input.value = digits.slice(hit[1].length);
+        }
+
+        function validateContactField(input) {
+            const rule = CONTACT_RULES[input.dataset.contact];
+            if (input.dataset.contact === 'phone') splitCountryCode(input);
+            const wrap = input.closest('.contact-field');
+            const hint = wrap.querySelector('.required-hint');
+            const v = input.value.trim();
+            const lang = document.documentElement.lang === 'en' ? 'en' : 'no';
+            let error = '';
+            const msg = typeof rule.msg[lang] === 'function' ? rule.msg[lang](input) : rule.msg[lang];
+            if (!v) error = (lang === 'en' ? 'Required: ' : 'Obligatorisk: ') + msg;
+            else if (!rule.check(v, input)) error = msg;
+            input.setCustomValidity(error);
+            input.classList.toggle('missing', !!error);
+            input.setAttribute('aria-invalid', error ? 'true' : 'false');
+            wrap.classList.toggle('show-error', !!error);
+            hint.textContent = error;
+            return !error;
+        }
+        // Delegert lytting, slik at også dupliserte vedlegg (Notat 14) blir validert
+        document.addEventListener('focusout', e => {
+            if (e.target.matches && e.target.matches('input[data-contact]')) validateContactField(e.target);
+        });
+        document.addEventListener('input', e => {
+            // Når feltet allerede er markert som feil, oppdateres meldingen mens brukeren skriver
+            if (e.target.matches && e.target.matches('input[data-contact].missing')) validateContactField(e.target);
+        });
+        // Oversett synlige feilmeldinger når brukeren bytter språk
+        document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () =>
+            document.querySelectorAll('input[data-contact].missing').forEach(validateContactField)));
 
         // --- AltMoC, industristandarder og tjenester med «spesifiser»: obligatorisk tekstfelt når boksen er krysset av (Notat 10) ---
         function conditionalRequired(checkboxId, fieldId, textareaId) {
